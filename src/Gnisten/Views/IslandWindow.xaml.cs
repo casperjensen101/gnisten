@@ -447,7 +447,7 @@ public partial class IslandWindow : Window
     private void EnsureRootTransform()
     {
         if (Root.RenderTransform is TransformGroup) return;
-        Root.RenderTransform = new TransformGroup { Children = { _bounce, _slide, _nudge } };
+        Root.RenderTransform = new TransformGroup { Children = { _thump, _bounce, _slide, _nudge } };
     }
 
     // ---- Song-change bounce (optional) ----
@@ -708,12 +708,12 @@ public partial class IslandWindow : Window
     // ---- Glow pulsing with the music (optional) ----
     // The glow's fade animation runs to 1; its strength is set by an opacity mask instead, so it can
     // follow the beat: 0.7 when quiet (the normal glow), up to 1 on a beat, and a few pixels wider.
-    private bool _glowPulse;
+    private bool _glowPulse; private PulseStrength _pulseStrength = PulseStrength.Medium; private double _bassAverage;
     private double _pulse;
     private readonly SolidColorBrush _glowMask = new(Colors.Black) { Opacity = GlowStrength };
     private readonly ScaleTransform _glowScale = new();
 
-    private void UpdateGlowPulse(double beat)
+    private void UpdateGlowPulse(bool playing)
     {
         if (Glow.OpacityMask == null)
         {
@@ -721,12 +721,41 @@ public partial class IslandWindow : Window
             Glow.RenderTransform = _glowScale;
             Glow.RenderTransformOrigin = new Point(0.5, 0.3);
         }
-        // Quick rise on a beat, slower fall, so it breathes instead of flickering.
-        double target = _glowPulse && _glowOn ? beat : 0;
-        _pulse = target > _pulse ? _pulse + (target - _pulse) * 0.5 : _pulse * 0.88 + target * 0.12;
-        _glowMask.Opacity = GlowStrength + (1 - GlowStrength) * _pulse;
-        _glowScale.ScaleX = 1 + 14 * _pulse / Math.Max(1, Glow.Width);
-        _glowScale.ScaleY = 1 + 8 * _pulse / Math.Max(1, Glow.Height);
+        // It pulses on kicks: how far the bass jumps above its own recent average. So it works on quiet
+        // songs and on loud music that keeps the bass near the top all the time (techno) alike.
+        double rawBass = playing ? _bandTargets[0] : 0; // unsmoothed, so a kick isn't blurred
+        _bassAverage = _bassAverage * 0.92 + rawBass * 0.08; // about the last half second
+        double kick = Math.Clamp((rawBass - _bassAverage) * 4, 0, 1);
+
+        // The strength only sets how big a pulse is: dimmer between kicks, brighter and wider on one,
+        // a little punchier in timing. Quick rise, slower fall, so it breathes instead of flickering.
+        var (rest, size, spreadX, spreadY, rise, fall) = _pulseStrength switch
+        {
+            PulseStrength.Subtle => (0.8, 0.6, 7.0, 4.0, 0.5, 0.86),
+            PulseStrength.Strong => (0.45, 1.0, 26.0, 14.0, 0.7, 0.78),
+            _ => (0.65, 0.8, 14.0, 8.0, 0.6, 0.82),
+        };
+        double target = _glowPulse && _glowOn ? kick * size : 0;
+        _pulse = target > _pulse ? _pulse + (target - _pulse) * rise : _pulse * fall + target * (1 - fall);
+        _glowMask.Opacity = _glowPulse ? rest + (1 - rest) * _pulse : GlowStrength;
+        _glowScale.ScaleX = 1 + spreadX * _pulse / Math.Max(1, Glow.Width);
+        _glowScale.ScaleY = 1 + spreadY * _pulse / Math.Max(1, Glow.Height);
+        UpdateThump();
+    }
+
+    /// <summary>Strong only: the closed pill kicks out a little on every kick, like a speaker cone,
+    /// grown from its top edge so it stays flush with the top of the screen.</summary>
+    private readonly ScaleTransform _thump = new();
+    private void UpdateThump()
+    {
+        bool on = _glowPulse && _glowOn && _pulseStrength == PulseStrength.Strong && !_expanded;
+        double scale = on ? 1 + 0.06 * _pulse : 1;
+        if (Math.Abs(_thump.ScaleX - scale) < 0.0005) return;
+        EnsureRootTransform();
+        var top = Pill.TranslatePoint(new Point(Pill.ActualWidth / 2, 0), Root);
+        _thump.CenterX = top.X;
+        _thump.CenterY = top.Y;
+        _thump.ScaleX = _thump.ScaleY = scale;
     }
 
     /// <summary>Fades the glow in while music plays (same timing as the visualizer) and out when it stops.</summary>
@@ -1144,15 +1173,25 @@ public partial class IslandWindow : Window
 
     // ---- Pill shape & expand / collapse ----
 
-    /// <summary>Collapsed width: just enough for the visualizer, clock and (if set) timer.</summary>
+    /// <summary>Collapsed width: just enough for the visualizer, clock and (if set) timer. Never wider than
+    /// the area the content lives in (the open card's width): a long song name is shortened instead.</summary>
     private double CompactWidth
     {
         get
         {
+            CompactSongName.MaxWidth = _songNameMaxWidth;
             CompactContent.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            return Math.Ceiling(CompactContent.DesiredSize.Width) + 2 * _compactPadding;
+            double width = Math.Ceiling(CompactContent.DesiredSize.Width) + 2 * _compactPadding;
+            if (width > ExpandedW && CompactSongName.Visibility == Visibility.Visible)
+            {
+                CompactSongName.MaxWidth = Math.Max(30, _songNameMaxWidth - (width - ExpandedW));
+                CompactContent.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                width = Math.Ceiling(CompactContent.DesiredSize.Width) + 2 * _compactPadding;
+            }
+            return Math.Min(width, ExpandedW);
         }
     }
+    private double _songNameMaxWidth = 140;
 
     /// <summary>Sizes the black pill and clips the content to the same rounded shape.</summary>
     private void ApplyPillShape(double width, double height)
@@ -1246,6 +1285,7 @@ public partial class IslandWindow : Window
     {
         if (_expanded == expand) return;
         _expanded = expand;
+        UpdateCoverSpin(); // the open card's record turns too
 
         Fade(Compact, expand ? 0 : 1, expand ? 0 : 120);
         Fade(Expanded, expand ? 1 : 0, expand ? 90 : 0);
@@ -1367,7 +1407,7 @@ public partial class IslandWindow : Window
         CompactTimer.Margin = new Thickness(gap, 0, 0, 0);
         CompactSongName.FontSize = font;
         CompactSongName.Margin = new Thickness(gap, 0, 0, 0);
-        CompactSongName.MaxWidth = 140 * font / 12;
+        CompactSongName.MaxWidth = _songNameMaxWidth = 140 * font / 12;
         _extraFont = font;
         _extraGap = gap;
         _extraIconSize = iconSize;
@@ -1376,12 +1416,13 @@ public partial class IslandWindow : Window
         CompactProgress.Height = height >= 32 ? 3 : 2;
         CompactProgress.Margin = new Thickness(0);
 
-        foreach (var bar in Bars.Children.OfType<Rectangle>())
+        foreach (var bar in BarShapes.Children.OfType<Rectangle>())
         {
             bar.Height = barHeight;
             bar.Width = barWidth;
             bar.RadiusX = bar.RadiusY = barWidth / 2;
         }
+        SizeVisualizerStyles(barHeight, barWidth);
 
         // Volume level (after scrolling) and song popup scale with the pill.
         double scale = font / 12;
@@ -1396,7 +1437,7 @@ public partial class IslandWindow : Window
         CompactArt.Width = CompactArt.Height = art;
         CompactArt.CornerRadius = new CornerRadius(art * 0.25);
         CompactCover.Width = CompactCover.Height = art;
-        CompactCover.CornerRadius = new CornerRadius(art * 0.25);
+        UpdateCoverSpin(); // its shape, for the new size
         CompactSongTitle.FontSize = CompactSongArtist.FontSize = font;
         CompactSongTitle.MaxWidth = 150 * scale;
         CompactSongArtist.MaxWidth = 90 * scale;
@@ -1449,6 +1490,7 @@ public partial class IslandWindow : Window
         // The cover instead of the bars, if chosen and the player has one (a game or call has no cover: bars then).
         bool showCover = _pillMusic == PillMusic.Cover && showBars && HasMediaNow && _media.Art != null;
         CompactCover.Visibility = normal && showCover ? Visibility.Visible : Visibility.Collapsed;
+        UpdateCoverSpin();
         Bars.Visibility = normal && showBars && !showCover ? Visibility.Visible : Visibility.Collapsed;
         bool showName = _songName && normal && showBars && HasMediaNow;
         CompactSongName.Visibility = showName ? Visibility.Visible : Visibility.Collapsed;
@@ -1528,9 +1570,149 @@ public partial class IslandWindow : Window
         CompactProgressScale.ScaleX = CompactProgressBackScale.ScaleX = shown;
     }
 
+    // ---- Spinning cover: the pill's cover turns like a record while music plays (optional) ----
+
+    private bool _spinCover, _spinning;
+    private readonly RotateTransform _spin = new();
+
+    /// <summary>The disc around the label: near-black with faint rings, so it shows on the black pill.</summary>
+    private static readonly Brush Grooves = MakeGrooves();
+    private static Brush MakeGrooves()
+    {
+        var brush = new RadialGradientBrush();
+        foreach (var (offset, shade) in new[] { (0.68, 0x26), (0.76, 0x18), (0.84, 0x24), (0.92, 0x16), (1.0, 0x20) })
+            brush.GradientStops.Add(new GradientStop(Color.FromRgb((byte)shade, (byte)shade, (byte)shade), offset));
+        brush.Freeze();
+        return brush;
+    }
+
+    private void UpdateCoverSpin()
+    {
+        // A record only with the cover in the pill (the setting belongs to that choice); then the open
+        // card's cover is one too, and both turn together.
+        bool record = _spinCover && _pillMusic == PillMusic.Cover;
+        if (CompactCover.RenderTransform != _spin)
+        {
+            CompactCover.RenderTransform = ExpArtBox.RenderTransform = _spin; // one rotation, shared
+            CompactCover.RenderTransformOrigin = ExpArtBox.RenderTransformOrigin = new Point(0.5, 0.5);
+        }
+        if (record != _record || CompactCover.Width != _recordSize)
+        {
+            _record = record; _recordSize = CompactCover.Width;
+            ShapeRecord(CompactCover, null, record);
+            ShapeRecord(ExpArt, ExpArtFade, record);
+            ExpArtHole.Visibility = record ? Visibility.Visible : Visibility.Collapsed;
+            if (!record) { _spin.BeginAnimation(RotateTransform.AngleProperty, null); _spin.Angle = 0; _spinning = false; }
+        }
+
+        bool spin = record && _media.IsPlaying && (CompactCover.Visibility == Visibility.Visible || _expanded);
+        if (spin == _spinning) return;
+        _spinning = spin;
+        double angle = _spin.Angle % 360;
+        if (spin) // one turn every 8 seconds, from where it stopped
+            _spin.BeginAnimation(RotateTransform.AngleProperty,
+                new DoubleAnimation(angle, angle + 360, TimeSpan.FromSeconds(8)) { RepeatBehavior = RepeatBehavior.Forever });
+        else // paused: it stays where it is, like a record stopping
+        {
+            _spin.BeginAnimation(RotateTransform.AngleProperty, null);
+            _spin.Angle = angle;
+        }
+    }
+    private bool _record;
+    private double _recordSize = double.NaN;
+
+    /// <summary>A record: the cover is the label in the middle of a dark, grooved disc (with a hole).
+    /// Otherwise the usual rounded square.</summary>
+    private static void ShapeRecord(Border cover, Border? fade, bool record)
+    {
+        double size = double.IsNaN(cover.Width) ? ((FrameworkElement)cover.Parent).Width : cover.Width;
+        if (double.IsNaN(size)) return;
+        bool pill = fade == null; // the pill's cover: rounder corners, and its hole is its own child
+        foreach (var border in fade == null ? new[] { cover } : new[] { cover, fade })
+        {
+            border.CornerRadius = new CornerRadius(record ? size / 2 : pill ? size * 0.25 : 10);
+            border.BorderThickness = new Thickness(record ? size * 0.16 : 0);
+            border.BorderBrush = record ? Grooves : null;
+        }
+        if (pill)
+            cover.Child = record ? new Ellipse
+            {
+                Width = Math.Max(2, size * 0.1), Height = Math.Max(2, size * 0.1),
+                Fill = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            } : null;
+    }
+
+    // ---- Visualizer styles: bars, a wave, or dots ----
+
+    private VisualizerStyle _vizStyle;
+    private ScaleTransform[] _dots = [];
+    private double _wavePhase;
+
+    private void ApplyVisualizerStyle()
+    {
+        BarShapes.Visibility = _vizStyle == VisualizerStyle.Bars ? Visibility.Visible : Visibility.Collapsed;
+        Wave.Visibility = _vizStyle == VisualizerStyle.Wave ? Visibility.Visible : Visibility.Collapsed;
+        Dots.Visibility = _vizStyle == VisualizerStyle.Dots ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>The wave and dots take exactly the room of the four bars (each bar is its width plus 2 px).</summary>
+    private void SizeVisualizerStyles(double barHeight, double barWidth)
+    {
+        Wave.Width = 4 * (barWidth + 2);
+        Wave.Height = barHeight;
+        Wave.StrokeThickness = Math.Max(1.5, barWidth * 0.7);
+
+        double dot = barWidth + 2;
+        if (Dots.Children.Count == 0)
+        {
+            _dots = new ScaleTransform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                _dots[i] = new ScaleTransform(0.45, 0.45);
+                var ellipse = new Ellipse { RenderTransform = _dots[i], RenderTransformOrigin = new Point(0.5, 0.5) };
+                ellipse.SetResourceReference(Shape.FillProperty, "MediaAccent");
+                Dots.Children.Add(ellipse);
+            }
+        }
+        foreach (Ellipse e in Dots.Children)
+        {
+            e.Width = e.Height = dot;
+            e.Margin = new Thickness(0);
+        }
+        Dots.Height = barHeight;
+    }
+
+    /// <summary>A smooth line: each of the four bands moves its own ripple, calmer towards the ends.</summary>
+    private void DrawWave()
+    {
+        double w = Wave.Width, h = Wave.Height, pad = Wave.StrokeThickness / 2 + 0.5;
+        if (double.IsNaN(w) || double.IsNaN(h) || w <= 0) return;
+        double loudness = _bandLevels.Average();
+        _wavePhase += 0.18 + 0.35 * loudness; // flows faster when louder
+
+        const int points = 28;
+        double mid = h / 2, room = mid - pad;
+        var geometry = new StreamGeometry();
+        using (var g = geometry.Open())
+        {
+            for (int p = 0; p <= points; p++)
+            {
+                double t = (double)p / points;
+                double y = 0.12 * Math.Sin(2 * Math.PI * 1.5 * t + _wavePhase); // a gentle sway even when quiet
+                for (int i = 0; i < 4; i++)
+                    y += _bandLevels[i] * 0.5 * Math.Sin(2 * Math.PI * (1 + i * 0.75) * t - _wavePhase * (1 + i * 0.4));
+                y *= Math.Sin(Math.PI * t); // taper to the middle line at both ends
+                var point = new Point(pad + t * (w - 2 * pad), mid - Math.Clamp(y, -1, 1) * room);
+                if (p == 0) g.BeginFigure(point, false, false); else g.LineTo(point, true, true);
+            }
+        }
+        geometry.Freeze();
+        Wave.Data = geometry;
+    }
+
     private void UpdateVisualizer()
     {
-        if (!_shown) { if (_pulse > 0) UpdateGlowPulse(0); return; } // also runs while open, for the glow pulse
+        if (!_shown) { if (_pulse > 0) UpdateGlowPulse(false); return; } // also runs while open, for the glow pulse
 
         _spectrum.GetLevels(_bandTargets);
         if (SnapshotDir != null) { _bandTargets[0] = 0.55f; _bandTargets[1] = 0.95f; _bandTargets[2] = 0.7f; _bandTargets[3] = 0.4f; } // a lively demo
@@ -1541,9 +1723,22 @@ public partial class IslandWindow : Window
             // Fast attack, slower release, so the bars punch on beats and fall smoothly.
             level = target > level ? level + (target - level) * 0.6 : level * 0.8 + target * 0.2;
             _bandLevels[i] = level;
-            _bars[i].ScaleY = 0.22 + 0.78 * level;
         }
-        UpdateGlowPulse(Math.Max(_bandLevels[0], _bandLevels[1])); // the bass and low mids carry the beat
+        switch (_vizStyle)
+        {
+            case VisualizerStyle.Wave: DrawWave(); break;
+            case VisualizerStyle.Dots:
+                for (int i = 0; i < _dots.Length; i++)
+                {
+                    _dots[i].ScaleX = _dots[i].ScaleY = 0.45 + 0.55 * _bandLevels[i];
+                    ((UIElement)Dots.Children[i]).Opacity = 0.55 + 0.45 * _bandLevels[i];
+                }
+                break;
+            default:
+                for (int i = 0; i < _bars.Length; i++) _bars[i].ScaleY = 0.22 + 0.78 * _bandLevels[i];
+                break;
+        }
+        UpdateGlowPulse(true);
     }
 
     // ---- Media (left of expanded view) ----
@@ -1920,7 +2115,9 @@ public partial class IslandWindow : Window
         if (Settings.SongName != _songName) { _songName = Settings.SongName; UpdateCompact(); }
         if (Settings.PillExtra != _pillExtra) { _pillExtra = Settings.PillExtra; ApplyExtraSize(); UpdateCompact(); }
         _glowEnabled = Settings.Glow;
-        _glowPulse = Settings.GlowPulse;
+        _glowPulse = Settings.GlowPulse; _pulseStrength = Settings.GlowPulseStrength;
+        if (Settings.Visualizer != _vizStyle) { _vizStyle = Settings.Visualizer; ApplyVisualizerStyle(); }
+        if (Settings.SpinningCover != _spinCover) { _spinCover = Settings.SpinningCover; UpdateCoverSpin(); }
         _songBounce = Settings.SongBounce;
         if (Settings.CoverBackground != _coverBackground) { _coverBackground = Settings.CoverBackground; UpdateCoverBackdrop(); }
         _pillProgress = Settings.PillProgress;

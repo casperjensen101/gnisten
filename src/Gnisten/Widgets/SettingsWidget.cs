@@ -110,15 +110,24 @@ public sealed class SettingsWidget : UserControl, IIslandWidget
         AddRow("Shrink over windows", Choice(Settings.ShrinkOver, v => Settings.ShrinkOver = v,
             (ShrinkMode.Off, "Off"), (ShrinkMode.Maximized, "Max"), (ShrinkMode.AnyWindow, "Any")));
         AddRow("Glow while music plays", Switch(Settings.Glow, v => Settings.Glow = v));
-        AddRow("Glow pulses with the music", Switch(Settings.GlowPulse, v => Settings.GlowPulse = v));
+        AddRow("Glow pulses with the music", Switch(Settings.GlowPulse, v => { Settings.GlowPulse = v; Dispatcher.BeginInvoke(Build); }));
+        if (Settings.GlowPulse) // the strength only matters while the pulse is on
+            AddRow("Pulse strength", Choice(Settings.GlowPulseStrength, v => Settings.GlowPulseStrength = v,
+                (PulseStrength.Subtle, "Subtle"), (PulseStrength.Medium, "Medium"), (PulseStrength.Strong, "Strong")));
         AddRow("Bounce on song change", Switch(Settings.SongBounce, v => Settings.SongBounce = v));
         AddRow("Cover color background", Switch(Settings.CoverBackground, v => Settings.CoverBackground = v));
     }
 
     private void BuildPill()
     {
-        AddRow("While music plays", Choice(Settings.PillMusic, v => Settings.PillMusic = v,
+        // Only the setting for the chosen kind shows, so the page is rebuilt when it changes.
+        AddRow("While music plays", Choice(Settings.PillMusic, v => { Settings.PillMusic = v; Dispatcher.BeginInvoke(Build); },
             (PillMusic.Visualizer, "Bars"), (PillMusic.Cover, "Cover")));
+        if (Settings.PillMusic == PillMusic.Visualizer)
+            AddRow("Visualizer style", Choice(Settings.Visualizer, v => Settings.Visualizer = v,
+                (VisualizerStyle.Bars, "Bars"), (VisualizerStyle.Wave, "Wave"), (VisualizerStyle.Dots, "Dots")));
+        else
+            AddRow("Spinning cover", Switch(Settings.SpinningCover, v => Settings.SpinningCover = v));
         AddRow("Clock", Switch(Settings.ShowClock, v => Settings.ShowClock = v));
         AddRow("Song name", Switch(Settings.SongName, v => Settings.SongName = v));
         AddRow("Extra info", PickerChip(Settings.Label(Settings.PillExtra), () => BuildPicker("Extra info",

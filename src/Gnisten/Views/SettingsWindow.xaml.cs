@@ -27,6 +27,8 @@ public partial class SettingsWindow : Window
         SongSwitch.IsChecked = Settings.SongPopup;
         SongNameSwitch.IsChecked = Settings.SongName;
         ClockSwitch.IsChecked = Settings.ShowClock;
+        SpinningCoverSwitch.IsChecked = Settings.SpinningCover;
+        ShowMusicOptions(Settings.PillMusic);
         foreach (RadioButton option in PositionChoice.Children)
             option.IsChecked = (string)option.Tag == Settings.Position.ToString();
         foreach (RadioButton option in DockChoice.Children)
@@ -35,6 +37,8 @@ public partial class SettingsWindow : Window
             option.IsChecked = (string)option.Tag == Settings.Screen.ToString();
         foreach (RadioButton option in MusicChoice.Children)
             option.IsChecked = (string)option.Tag == Settings.PillMusic.ToString();
+        foreach (RadioButton option in VisualizerChoice.Children)
+            option.IsChecked = (string)option.Tag == Settings.Visualizer.ToString();
         foreach (RadioButton option in ProgressChoice.Children)
             option.IsChecked = (string)option.Tag == Settings.PillProgress.ToString();
         foreach (RadioButton option in ShrinkChoice.Children)
@@ -42,6 +46,9 @@ public partial class SettingsWindow : Window
         GlowSwitch.IsChecked = Settings.Glow;
         CoverBackgroundSwitch.IsChecked = Settings.CoverBackground;
         GlowPulseSwitch.IsChecked = Settings.GlowPulse;
+        foreach (RadioButton option in PulseStrengthChoice.Children)
+            option.IsChecked = (string)option.Tag == Settings.GlowPulseStrength.ToString();
+        ShowPulseStrength();
         SongBounceSwitch.IsChecked = Settings.SongBounce;
         StartupSwitch.IsChecked = Settings.StartWithWindows;
         foreach (var extra in Enum.GetValues<PillExtra>())
@@ -70,6 +77,7 @@ public partial class SettingsWindow : Window
     private void Scroll_Click(object sender, RoutedEventArgs e) => Settings.ScrollForVolume = ScrollSwitch.IsChecked == true;
     private void Song_Click(object sender, RoutedEventArgs e) => Settings.SongPopup = SongSwitch.IsChecked == true;
     private void SongName_Click(object sender, RoutedEventArgs e) => Settings.SongName = SongNameSwitch.IsChecked == true;
+    private void SpinningCover_Click(object sender, RoutedEventArgs e) => Settings.SpinningCover = SpinningCoverSwitch.IsChecked == true;
     private void Clock_Click(object sender, RoutedEventArgs e) => Settings.ShowClock = ClockSwitch.IsChecked == true;
     private void Position_Checked(object sender, RoutedEventArgs e)
     {
@@ -78,7 +86,24 @@ public partial class SettingsWindow : Window
 
     private void Music_Checked(object sender, RoutedEventArgs e)
     {
-        if (!_loading && Enum.TryParse((string)((RadioButton)sender).Tag, out PillMusic music)) Settings.PillMusic = music;
+        if (!Enum.TryParse((string)((RadioButton)sender).Tag, out PillMusic music)) return;
+        if (!_loading) Settings.PillMusic = music;
+        ShowMusicOptions(music);
+    }
+
+    /// <summary>Only the setting for the chosen kind: the visualizer's style, or the spinning cover.</summary>
+    private void ShowMusicOptions(PillMusic music)
+    {
+        if (VisualizerStyleRow == null || SpinningCoverSwitch == null) return; // still loading the page
+        var bars = music == PillMusic.Visualizer ? Visibility.Visible : Visibility.Collapsed;
+        var cover = music == PillMusic.Cover ? Visibility.Visible : Visibility.Collapsed;
+        VisualizerStyleRow.Visibility = VisualizerStyleDivider.Visibility = bars;
+        SpinningCoverSwitch.Visibility = SpinningCoverDivider.Visibility = cover;
+    }
+
+    private void Visualizer_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!_loading && Enum.TryParse((string)((RadioButton)sender).Tag, out VisualizerStyle style)) Settings.Visualizer = style;
     }
 
     private void Screen_Checked(object sender, RoutedEventArgs e)
@@ -108,7 +133,20 @@ public partial class SettingsWindow : Window
         if (!_loading && Enum.TryParse((string)((RadioButton)sender).Tag, out ShrinkMode mode)) Settings.ShrinkOver = mode;
     }
     private void Glow_Click(object sender, RoutedEventArgs e) => Settings.Glow = GlowSwitch.IsChecked == true;
-    private void GlowPulse_Click(object sender, RoutedEventArgs e) => Settings.GlowPulse = GlowPulseSwitch.IsChecked == true;
+    private void GlowPulse_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.GlowPulse = GlowPulseSwitch.IsChecked == true;
+        ShowPulseStrength();
+    }
+
+    /// <summary>The strength only matters while the pulse is on.</summary>
+    private void ShowPulseStrength() =>
+        PulseStrengthRow.Visibility = PulseStrengthDivider.Visibility = GlowPulseSwitch.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+
+    private void PulseStrength_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!_loading && Enum.TryParse((string)((RadioButton)sender).Tag, out PulseStrength strength)) Settings.GlowPulseStrength = strength;
+    }
     private void SongBounce_Click(object sender, RoutedEventArgs e) => Settings.SongBounce = SongBounceSwitch.IsChecked == true;
     private void CoverBackground_Click(object sender, RoutedEventArgs e) => Settings.CoverBackground = CoverBackgroundSwitch.IsChecked == true;
     private void Extra_Changed(object sender, SelectionChangedEventArgs e)

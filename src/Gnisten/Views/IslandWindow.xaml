@@ -64,12 +64,18 @@
                     <Border x:Name="CompactCover" VerticalAlignment="Center" Visibility="Collapsed"/>
 
                     <!-- Live audio visualizer: bass → treble, driven by what the speakers are playing. -->
-                    <StackPanel x:Name="Bars" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Rectangle Style="{StaticResource Bar}"><Rectangle.RenderTransform><ScaleTransform x:Name="Bar1" ScaleY="0.25"/></Rectangle.RenderTransform></Rectangle>
-                        <Rectangle Style="{StaticResource Bar}"><Rectangle.RenderTransform><ScaleTransform x:Name="Bar2" ScaleY="0.25"/></Rectangle.RenderTransform></Rectangle>
-                        <Rectangle Style="{StaticResource Bar}"><Rectangle.RenderTransform><ScaleTransform x:Name="Bar3" ScaleY="0.25"/></Rectangle.RenderTransform></Rectangle>
-                        <Rectangle Style="{StaticResource Bar}"><Rectangle.RenderTransform><ScaleTransform x:Name="Bar4" ScaleY="0.25"/></Rectangle.RenderTransform></Rectangle>
-                    </StackPanel>
+                    <!-- The visualizer, in one of three styles (Settings > Pill > Visualizer style). -->
+                    <Grid x:Name="Bars" VerticalAlignment="Center">
+                        <StackPanel x:Name="BarShapes" Orientation="Horizontal">
+                            <Rectangle Style="{StaticResource Bar}"><Rectangle.RenderTransform><ScaleTransform x:Name="Bar1" ScaleY="0.25"/></Rectangle.RenderTransform></Rectangle>
+                            <Rectangle Style="{StaticResource Bar}"><Rectangle.RenderTransform><ScaleTransform x:Name="Bar2" ScaleY="0.25"/></Rectangle.RenderTransform></Rectangle>
+                            <Rectangle Style="{StaticResource Bar}"><Rectangle.RenderTransform><ScaleTransform x:Name="Bar3" ScaleY="0.25"/></Rectangle.RenderTransform></Rectangle>
+                            <Rectangle Style="{StaticResource Bar}"><Rectangle.RenderTransform><ScaleTransform x:Name="Bar4" ScaleY="0.25"/></Rectangle.RenderTransform></Rectangle>
+                        </StackPanel>
+                        <Path x:Name="Wave" Stroke="{DynamicResource MediaAccent}" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" Visibility="Collapsed"/>
+                        <StackPanel x:Name="Dots" Orientation="Horizontal" Visibility="Collapsed"/>
+                    </Grid>
 
                     <!-- The song's title beside the visualizer (Settings > Pill > Song name). -->
                     <TextBlock x:Name="CompactSongName" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"
@@ -142,12 +148,14 @@
 
                     <DockPanel x:Name="TitleDock" Grid.Row="1" Margin="0,6,0,0">
                         <!-- Cover. ExpArtFade holds the previous cover on top and fades it out when the song changes. -->
-                        <Grid DockPanel.Dock="Left" Width="48" Height="48">
+                        <Grid x:Name="ExpArtBox" DockPanel.Dock="Left" Width="48" Height="48">
                             <Border x:Name="ExpArt" CornerRadius="10" Background="{DynamicResource SubtleFill}">
                             <TextBlock x:Name="ExpArtIcon" Text="&#xEC4F;" FontFamily="{StaticResource IconFont}" FontSize="18"
                                        Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <Border x:Name="ExpArtFade" CornerRadius="10" Opacity="0" IsHitTestVisible="False"/>
+                            <!-- The record's center hole (Settings > Pill > Spinning cover). -->
+                            <Ellipse x:Name="ExpArtHole" Width="5" Height="5" Fill="Black" Visibility="Collapsed" IsHitTestVisible="False"/>
                         </Grid>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="MediaTitle" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>

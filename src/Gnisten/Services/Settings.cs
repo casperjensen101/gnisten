@@ -15,6 +15,8 @@ public enum ScreenMode { Main, FollowMouse }
 
 /// <summary>What the pill shows on the left while music plays.</summary>
 public enum PillMusic { Visualizer, Cover }
+public enum VisualizerStyle { Bars, Wave, Dots }
+public enum PulseStrength { Subtle, Medium, Strong }
 
 /// <summary>Extra info on the right of the pill while no timer runs.</summary>
 public enum PillExtra { Off, Date, Cpu, Memory, Network, Battery, Volume }
@@ -94,6 +96,20 @@ internal static class Settings
         _ => extra.ToString(),
     };
 
+    /// <summary>How the visualizer in the pill looks: bars (default), a wave, or dots.</summary>
+    public static VisualizerStyle Visualizer
+    {
+        get => Enum.TryParse(Read("Visualizer"), out VisualizerStyle style) ? style : VisualizerStyle.Bars;
+        set => Write("Visualizer", value.ToString());
+    }
+
+    /// <summary>The pill's cover turns like a record while music plays (off by default).</summary>
+    public static bool SpinningCover
+    {
+        get => Read("SpinningCover") == "1";
+        set => Write("SpinningCover", value ? "1" : "0");
+    }
+
     public static PillMusic PillMusic
     {
         get => Enum.TryParse(Read("PillMusic"), out PillMusic music) ? music : PillMusic.Visualizer;
@@ -136,6 +152,13 @@ internal static class Settings
     }
 
     /// <summary>The glow gets brighter and a little wider on the beat (off by default).</summary>
+    /// <summary>How strongly the glow reacts to the beat (medium by default).</summary>
+    public static PulseStrength GlowPulseStrength
+    {
+        get => Enum.TryParse(Read("GlowPulseStrength"), out PulseStrength strength) ? strength : PulseStrength.Medium;
+        set => Write("GlowPulseStrength", value.ToString());
+    }
+
     public static bool GlowPulse
     {
         get => Read("GlowPulse") == "1";

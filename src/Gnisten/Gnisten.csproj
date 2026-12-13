@@ -15,7 +15,7 @@
     <Product>Gnisten</Product>
     <Description>Gnisten - a floating island for Windows</Description>
     <Copyright>Copyright (C) 2026 casperjensen101</Copyright>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
 

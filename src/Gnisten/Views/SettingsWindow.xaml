@@ -193,7 +193,7 @@
                 <DockPanel Style="{StaticResource Row}" LastChildFill="False">
                     <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                         <TextBlock Text="Shrink over windows"/>
-                        <TextBlock Text="Becomes a thin line over apps" Style="{StaticResource Hint}"/>
+                        <TextBlock Text="A thin line over apps" Style="{StaticResource Hint}"/>
                     </StackPanel>
                     <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="8" Background="#1F1F1F" Padding="1">
                         <StackPanel x:Name="ShrinkChoice" Orientation="Horizontal">
@@ -217,6 +217,21 @@
                         <TextBlock Text="Brighter and a little wider on the beat" Style="{StaticResource Hint}"/>
                     </StackPanel>
                 </CheckBox>
+                <!-- Shown only while the pulse is on. -->
+                <Rectangle x:Name="PulseStrengthDivider" Height="1" Fill="{DynamicResource Divider}"/>
+                <DockPanel x:Name="PulseStrengthRow" Style="{StaticResource Row}" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <TextBlock Text="Pulse strength"/>
+                        <TextBlock Text="How strongly it reacts" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                    <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="8" Background="#1F1F1F" Padding="1">
+                        <StackPanel x:Name="PulseStrengthChoice" Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}" Content="Subtle" Tag="Subtle" GroupName="PulseStrength" Checked="PulseStrength_Checked"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="Medium" Tag="Medium" GroupName="PulseStrength" Checked="PulseStrength_Checked"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="Strong" Tag="Strong" GroupName="PulseStrength" Checked="PulseStrength_Checked"/>
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
                 <Rectangle Height="1" Fill="{DynamicResource Divider}"/>
                 <CheckBox x:Name="SongBounceSwitch" Style="{StaticResource ToggleSwitch}" MinHeight="52" Click="SongBounce_Click">
                     <StackPanel>
@@ -242,7 +257,7 @@
                 <DockPanel Style="{StaticResource Row}" LastChildFill="False">
                     <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                         <TextBlock Text="While music plays"/>
-                        <TextBlock Text="Moving bars, or the song's cover" Style="{StaticResource Hint}"/>
+                        <TextBlock Text="The visualizer, or the song's cover" Style="{StaticResource Hint}"/>
                     </StackPanel>
                     <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="8" Background="#1F1F1F" Padding="1">
                         <StackPanel x:Name="MusicChoice" Orientation="Horizontal">
@@ -251,7 +266,29 @@
                         </StackPanel>
                     </Border>
                 </DockPanel>
+                <!-- Only the setting for the chosen kind shows: the visualizer's style, or the spinning cover. -->
+                <Rectangle x:Name="VisualizerStyleDivider" Height="1" Fill="{DynamicResource Divider}"/>
+                <DockPanel x:Name="VisualizerStyleRow" Style="{StaticResource Row}" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <TextBlock Text="Visualizer style"/>
+                        <TextBlock Text="How it moves to the music" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                    <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="8" Background="#1F1F1F" Padding="1">
+                        <StackPanel x:Name="VisualizerChoice" Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}" Content="Bars" Tag="Bars" GroupName="Visualizer" Checked="Visualizer_Checked"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="Wave" Tag="Wave" GroupName="Visualizer" Checked="Visualizer_Checked"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="Dots" Tag="Dots" GroupName="Visualizer" Checked="Visualizer_Checked"/>
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
                 <Rectangle Height="1" Fill="{DynamicResource Divider}"/>
+                <CheckBox x:Name="SpinningCoverSwitch" Style="{StaticResource ToggleSwitch}" MinHeight="52" Click="SpinningCover_Click">
+                    <StackPanel>
+                        <TextBlock Text="Spinning cover"/>
+                        <TextBlock Text="The cover turns like a record while music plays" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                </CheckBox>
+                <Rectangle x:Name="SpinningCoverDivider" Height="1" Fill="{DynamicResource Divider}"/>
                 <CheckBox x:Name="ClockSwitch" Style="{StaticResource ToggleSwitch}" MinHeight="52" Click="Clock_Click">
                     <StackPanel>
                         <TextBlock Text="Clock"/>

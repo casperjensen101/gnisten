@@ -135,6 +135,27 @@ internal static class Settings
         set => Write("Glow", value ? "1" : "0");
     }
 
+    /// <summary>The glow gets brighter and a little wider on the beat (off by default).</summary>
+    public static bool GlowPulse
+    {
+        get => Read("GlowPulse") == "1";
+        set => Write("GlowPulse", value ? "1" : "0");
+    }
+
+    /// <summary>The island gives a small springy bounce when the song changes (on by default).</summary>
+    public static bool SongBounce
+    {
+        get => Read("SongBounce") != "0";
+        set => Write("SongBounce", value ? "1" : "0");
+    }
+
+    /// <summary>The cover's colour, darkened, behind the island instead of black (off by default).</summary>
+    public static bool CoverBackground
+    {
+        get => Read("CoverBackground") == "1";
+        set => Write("CoverBackground", value ? "1" : "0");
+    }
+
     /// <summary>Song progress in the pill: off, a thin line along the bottom edge, or a faint fill behind everything.</summary>
     public static PillProgressStyle PillProgress
     {
@@ -154,16 +175,19 @@ internal static class Settings
     public static void SetSwipe(SwipeDirection direction, SwipeAction action) => Write("Swipe" + direction, action.ToString());
 
     /// <summary>Widget titles in toolbar order. Widgets missing from the list are added at the end.</summary>
+    /// <summary>Widgets saved under an older name: the Colours widget is now Colors.</summary>
+    private static string Renamed(string widget) => widget == "Colours" ? "Colors" : widget;
+
     public static List<string> WidgetOrder
     {
-        get => (Read("WidgetOrder") ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries).ToList();
+        get => (Read("WidgetOrder") ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries).Select(Renamed).ToList();
         set => Write("WidgetOrder", string.Join('|', value));
     }
 
     /// <summary>Widget titles the user turned off.</summary>
     public static HashSet<string> HiddenWidgets
     {
-        get => (Read("HiddenWidgets") ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        get => (Read("HiddenWidgets") ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries).Select(Renamed).ToHashSet();
         set => Write("HiddenWidgets", string.Join('|', value));
     }
 

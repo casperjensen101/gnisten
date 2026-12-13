@@ -31,6 +31,13 @@
         <!-- Content, laid out at full expanded width and clipped to the pill's current shape. -->
         <Grid x:Name="PillContent" Width="380" Height="230" HorizontalAlignment="Center" VerticalAlignment="Top">
 
+            <!-- Optional background in the cover's colour (darkened), behind everything.
+                 Placed over the pill's current shape from code; clipped with the content. -->
+            <Grid x:Name="CoverBackdrop" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" Visibility="Collapsed">
+                <Border Background="{DynamicResource MediaAccent}"/>
+                <Border Background="#B3000000"/>
+            </Grid>
+
             <!-- Accent wash used to pulse the island when the timer finishes. -->
             <Border x:Name="Flash" Background="{DynamicResource AccentBrush}" Opacity="0" IsHitTestVisible="False"/>
 

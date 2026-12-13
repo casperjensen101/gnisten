@@ -60,7 +60,7 @@ public static class Hotkeys
         HotkeyAction.PlayPause => "Play / pause",
         HotkeyAction.NextSong => "Next song",
         HotkeyAction.PreviousSong => "Previous song",
-        HotkeyAction.PickColour => "Pick a colour",
+        HotkeyAction.PickColour => "Pick a color",
         HotkeyAction.OpenNotes => "Open Notes",
         HotkeyAction.OpenClipboard => "Open Clipboard",
         HotkeyAction.ShowHide => "Hide or show the island",

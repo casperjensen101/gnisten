@@ -16,12 +16,12 @@ It uses only what's built into Windows and .NET: no third-party libraries.
 ## Features
 
 - **Music at a glance**: a live audio visualizer or the song's cover, with the song name if you like. Hover to see the cover, title, progress and playback controls. Works with any app that shows up in Windows' media controls (Spotify, browsers, …).
-- **Widgets** in the open island: Timer, Sound (volume per app), System (CPU, memory, network), Notes, Shelf (keep files handy, drag them out again), Clipboard (your last few copies), Launch (pin apps and links) and Colours (pick a colour from anywhere on screen).
+- **Widgets** in the open island: Timer, Sound (volume per app), System (CPU, memory, network), Notes, Shelf (keep files handy, drag them out again), Clipboard (your last few copies), Launch (pin apps and links) and Colors (pick a color from anywhere on screen).
 - **Little popups** in the pill: song changes, volume, things you copy.
 - **Extra info** on the right of the pill: date, CPU, memory, download speed, battery or volume.
 - **Gestures**: swipe on the pill to skip songs, scroll over it to change the volume.
 - **Keyboard shortcuts** that work in any app (Win + Alt + I opens the island, Win + Alt + Space plays or pauses, …), all changeable.
-- **Your look**: three sizes, left, middle or right, floating or attached to the top edge, a glow in the colour of the cover art, and it shrinks to a thin line over apps if you want.
+- **Your look**: three sizes, left, middle or right, floating or attached to the top edge, a glow in the color of the cover art, and it shrinks to a thin line over apps if you want.
 - **Several monitors**: it can follow your mouse to the screen you're using.
 - It hides itself over fullscreen videos and games.
 
@@ -60,7 +60,7 @@ The app is then in `src\Gnisten\bin\Debug\net10.0-windows10.0.22621.0\Gnisten.ex
 | `src/Gnisten/Services` | Media, timer, settings, shortcuts and notifications |
 | `src/Gnisten/Audio` | The visualizer and volume, via Windows' Core Audio |
 | `src/Gnisten/Interop` | Calls into Windows (window placement, monitors, …) |
-| `src/Gnisten/Theme` | Colours and styles |
+| `src/Gnisten/Theme` | Colors and styles |
 | `src/Gnisten/Controls` | Small reusable controls |
 | `tools` | Script that draws the app icon |
 | `docs/screenshots` | The images in this README |

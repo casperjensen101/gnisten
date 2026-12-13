@@ -11,7 +11,7 @@ namespace Gnisten.Widgets;
 /// </summary>
 public sealed class ColorWidget : UserControl, IIslandWidget
 {
-    public string Title => "Colours";
+    public string Title => "Colors";
     public string Glyph => "\uEF3C";
 
     public double ContentHeight => 64 + 10 + 24;
@@ -60,7 +60,7 @@ public sealed class ColorWidget : UserControl, IIslandWidget
         {
             Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { pickIcon, new TextBlock { Text = "Pick", VerticalAlignment = VerticalAlignment.Center } } },
             Height = 32, Width = 84, VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = "Pick a colour anywhere on screen\nClick to pick, Esc to cancel",
+            ToolTip = "Pick a color anywhere on screen\nClick to pick, Esc to cancel",
         };
         pick.SetResourceReference(StyleProperty, "AccentButton");
         System.Windows.Automation.AutomationProperties.SetName(pick, "Pick");
@@ -128,7 +128,7 @@ public sealed class ColorWidget : UserControl, IIslandWidget
         {
             _swatch.SetResourceReference(Border.BackgroundProperty, "SubtleFill");
             _swatchIcon.Visibility = Visibility.Visible;
-            SetValue(_hexButton, "No colour yet");
+            SetValue(_hexButton, "No color yet");
             ((TextBlock)_hexButton.Content).FontSize = 13;
             _rgbButton.Visibility = Visibility.Visible;
             SetValue(_rgbButton, "Press Pick, then click anywhere");

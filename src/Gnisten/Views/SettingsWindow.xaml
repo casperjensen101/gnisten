@@ -198,7 +198,7 @@
                     <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="8" Background="#1F1F1F" Padding="1">
                         <StackPanel x:Name="ShrinkChoice" Orientation="Horizontal">
                             <RadioButton Style="{StaticResource Segment}" Content="Off" Tag="Off" GroupName="Shrink" Checked="Shrink_Checked"/>
-                            <RadioButton Style="{StaticResource Segment}" Content="Maximised" Tag="Maximized" GroupName="Shrink" Checked="Shrink_Checked"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="Maximized" Tag="Maximized" GroupName="Shrink" Checked="Shrink_Checked"/>
                             <RadioButton Style="{StaticResource Segment}" Content="Any window" Tag="AnyWindow" GroupName="Shrink" Checked="Shrink_Checked"/>
                         </StackPanel>
                     </Border>
@@ -207,7 +207,28 @@
                 <CheckBox x:Name="GlowSwitch" Style="{StaticResource ToggleSwitch}" MinHeight="52" Click="Glow_Click">
                     <StackPanel>
                         <TextBlock Text="Glow while music plays"/>
-                        <TextBlock Text="A soft light in the colour of the cover art" Style="{StaticResource Hint}"/>
+                        <TextBlock Text="A soft light in the color of the cover art" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                </CheckBox>
+                <Rectangle Height="1" Fill="{DynamicResource Divider}"/>
+                <CheckBox x:Name="GlowPulseSwitch" Style="{StaticResource ToggleSwitch}" MinHeight="52" Click="GlowPulse_Click">
+                    <StackPanel>
+                        <TextBlock Text="Glow pulses with the music"/>
+                        <TextBlock Text="Brighter and a little wider on the beat" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                </CheckBox>
+                <Rectangle Height="1" Fill="{DynamicResource Divider}"/>
+                <CheckBox x:Name="SongBounceSwitch" Style="{StaticResource ToggleSwitch}" MinHeight="52" Click="SongBounce_Click">
+                    <StackPanel>
+                        <TextBlock Text="Bounce on song change"/>
+                        <TextBlock Text="A small springy pop when a new song starts" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                </CheckBox>
+                <Rectangle Height="1" Fill="{DynamicResource Divider}"/>
+                <CheckBox x:Name="CoverBackgroundSwitch" Style="{StaticResource ToggleSwitch}" MinHeight="52" Click="CoverBackground_Click">
+                    <StackPanel>
+                        <TextBlock Text="Cover color background"/>
+                        <TextBlock Text="The color of the cover art behind the island instead of black" Style="{StaticResource Hint}"/>
                     </StackPanel>
                 </CheckBox>
             </StackPanel>

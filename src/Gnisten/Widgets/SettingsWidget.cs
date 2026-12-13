@@ -110,6 +110,9 @@ public sealed class SettingsWidget : UserControl, IIslandWidget
         AddRow("Shrink over windows", Choice(Settings.ShrinkOver, v => Settings.ShrinkOver = v,
             (ShrinkMode.Off, "Off"), (ShrinkMode.Maximized, "Max"), (ShrinkMode.AnyWindow, "Any")));
         AddRow("Glow while music plays", Switch(Settings.Glow, v => Settings.Glow = v));
+        AddRow("Glow pulses with the music", Switch(Settings.GlowPulse, v => Settings.GlowPulse = v));
+        AddRow("Bounce on song change", Switch(Settings.SongBounce, v => Settings.SongBounce = v));
+        AddRow("Cover color background", Switch(Settings.CoverBackground, v => Settings.CoverBackground = v));
     }
 
     private void BuildPill()

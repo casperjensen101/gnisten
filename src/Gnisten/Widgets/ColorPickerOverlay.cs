@@ -56,7 +56,7 @@ public sealed class ColorPickerOverlay : Window
         Topmost = true;
         Background = Brushes.Black;
         Cursor = Cursors.Cross;
-        Title = "Pick a colour";
+        Title = "Pick a color";
 
         var screen = new Image { Source = _shot, Stretch = Stretch.Fill };
         RenderOptions.SetBitmapScalingMode(screen, BitmapScalingMode.NearestNeighbor);

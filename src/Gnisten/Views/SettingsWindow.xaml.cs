@@ -40,6 +40,9 @@ public partial class SettingsWindow : Window
         foreach (RadioButton option in ShrinkChoice.Children)
             option.IsChecked = (string)option.Tag == Settings.ShrinkOver.ToString();
         GlowSwitch.IsChecked = Settings.Glow;
+        CoverBackgroundSwitch.IsChecked = Settings.CoverBackground;
+        GlowPulseSwitch.IsChecked = Settings.GlowPulse;
+        SongBounceSwitch.IsChecked = Settings.SongBounce;
         StartupSwitch.IsChecked = Settings.StartWithWindows;
         foreach (var extra in Enum.GetValues<PillExtra>())
         {
@@ -105,6 +108,9 @@ public partial class SettingsWindow : Window
         if (!_loading && Enum.TryParse((string)((RadioButton)sender).Tag, out ShrinkMode mode)) Settings.ShrinkOver = mode;
     }
     private void Glow_Click(object sender, RoutedEventArgs e) => Settings.Glow = GlowSwitch.IsChecked == true;
+    private void GlowPulse_Click(object sender, RoutedEventArgs e) => Settings.GlowPulse = GlowPulseSwitch.IsChecked == true;
+    private void SongBounce_Click(object sender, RoutedEventArgs e) => Settings.SongBounce = SongBounceSwitch.IsChecked == true;
+    private void CoverBackground_Click(object sender, RoutedEventArgs e) => Settings.CoverBackground = CoverBackgroundSwitch.IsChecked == true;
     private void Extra_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!_loading && ExtraChoice.SelectedItem is ComboBoxItem { Tag: PillExtra extra }) Settings.PillExtra = extra;

@@ -443,11 +443,31 @@ public partial class IslandWindow : Window
         return bump;
     }
 
-    /// <summary>Root moves by two offsets: the position slide / shrink lift, and the swipe bump.</summary>
+    /// <summary>Root is scaled by the song-change bounce, then moved by two offsets: the position slide / shrink lift, and the swipe bump.</summary>
     private void EnsureRootTransform()
     {
         if (Root.RenderTransform is TransformGroup) return;
-        Root.RenderTransform = new TransformGroup { Children = { _slide, _nudge } };
+        Root.RenderTransform = new TransformGroup { Children = { _bounce, _slide, _nudge } };
+    }
+
+    // ---- Song-change bounce (optional) ----
+
+    private bool _songBounce = true;
+    private readonly ScaleTransform _bounce = new();
+
+    /// <summary>A small springy pop of the whole island, grown from the middle of its top edge so it never leaves the top.</summary>
+    private void Bounce()
+    {
+        EnsureRootTransform();
+        var top = Pill.TranslatePoint(new Point(Pill.ActualWidth / 2, 0), Root);
+        _bounce.CenterX = top.X;
+        _bounce.CenterY = top.Y;
+
+        var pop = new DoubleAnimationUsingKeyFrames();
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(1.08, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120)), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(620)), new ElasticEase { EasingMode = EasingMode.EaseOut, Oscillations = 1, Springiness = 4 }));
+        _bounce.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+        _bounce.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
     }
 
     // ---- Extra info on the right: date, CPU, memory, download speed, battery or volume (while no timer runs) ----
@@ -685,13 +705,37 @@ public partial class IslandWindow : Window
     private PillProgressStyle _pillProgress = PillProgressStyle.Fill;
     private const double GlowStrength = 0.7;
 
+    // ---- Glow pulsing with the music (optional) ----
+    // The glow's fade animation runs to 1; its strength is set by an opacity mask instead, so it can
+    // follow the beat: 0.7 when quiet (the normal glow), up to 1 on a beat, and a few pixels wider.
+    private bool _glowPulse;
+    private double _pulse;
+    private readonly SolidColorBrush _glowMask = new(Colors.Black) { Opacity = GlowStrength };
+    private readonly ScaleTransform _glowScale = new();
+
+    private void UpdateGlowPulse(double beat)
+    {
+        if (Glow.OpacityMask == null)
+        {
+            Glow.OpacityMask = _glowMask;
+            Glow.RenderTransform = _glowScale;
+            Glow.RenderTransformOrigin = new Point(0.5, 0.3);
+        }
+        // Quick rise on a beat, slower fall, so it breathes instead of flickering.
+        double target = _glowPulse && _glowOn ? beat : 0;
+        _pulse = target > _pulse ? _pulse + (target - _pulse) * 0.5 : _pulse * 0.88 + target * 0.12;
+        _glowMask.Opacity = GlowStrength + (1 - GlowStrength) * _pulse;
+        _glowScale.ScaleX = 1 + 14 * _pulse / Math.Max(1, Glow.Width);
+        _glowScale.ScaleY = 1 + 8 * _pulse / Math.Max(1, Glow.Height);
+    }
+
     /// <summary>Fades the glow in while music plays (same timing as the visualizer) and out when it stops.</summary>
     private void UpdateGlow(bool playing)
     {
         bool on = _glowEnabled && playing;
         if (on == _glowOn) return;
         _glowOn = on;
-        Glow.BeginAnimation(OpacityProperty, new DoubleAnimation(on ? GlowStrength : 0, TimeSpan.FromMilliseconds(on ? 700 : 500)));
+        Glow.BeginAnimation(OpacityProperty, new DoubleAnimation(on ? 1 : 0, TimeSpan.FromMilliseconds(on ? 700 : 500)));
     }
 
     /// <summary>
@@ -733,6 +777,18 @@ public partial class IslandWindow : Window
         // Inside the island, the accent itself follows the cover too: timer, buttons, sliders, toggles.
         // (The app-wide AccentBrush stays the Windows accent; it's the fallback when nothing plays.)
         Resources["AccentBrush"] = brush;
+    }
+
+    // ---- Cover-colour background (optional) ----
+
+    private bool _coverBackground;
+
+    /// <summary>Shows the cover's colour (darkened) behind the island when the option is on and a song has art.
+    /// The colour itself is MediaAccent, which already fades between songs.</summary>
+    private void UpdateCoverBackdrop()
+    {
+        bool on = _coverBackground && _media.HasSession && _media.Art != null;
+        CoverBackdrop.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateMediaColor()
@@ -1127,6 +1183,9 @@ public partial class IslandWindow : Window
             _ => (ExpandedW - width) / 2,
         };
         PillContent.Clip = PillGeometry(new Rect(clipX, 0, width, height), radius, attached);
+        CoverBackdrop.Margin = new Thickness(clipX, 0, 0, 0);
+        CoverBackdrop.Width = width;
+        CoverBackdrop.Height = height;
     }
 
     /// <summary>The pill's outline: fully rounded, or with square top corners when attached.</summary>
@@ -1471,7 +1530,7 @@ public partial class IslandWindow : Window
 
     private void UpdateVisualizer()
     {
-        if (_expanded || !_shown) return; // only visible in the collapsed pill
+        if (!_shown) { if (_pulse > 0) UpdateGlowPulse(0); return; } // also runs while open, for the glow pulse
 
         _spectrum.GetLevels(_bandTargets);
         if (SnapshotDir != null) { _bandTargets[0] = 0.55f; _bandTargets[1] = 0.95f; _bandTargets[2] = 0.7f; _bandTargets[3] = 0.4f; } // a lively demo
@@ -1484,6 +1543,7 @@ public partial class IslandWindow : Window
             _bandLevels[i] = level;
             _bars[i].ScaleY = 0.22 + 0.78 * level;
         }
+        UpdateGlowPulse(Math.Max(_bandLevels[0], _bandLevels[1])); // the bass and low mids carry the beat
     }
 
     // ---- Media (left of expanded view) ----
@@ -1527,6 +1587,7 @@ public partial class IslandWindow : Window
         else if (_openWidget == _playersWidget) OpenWidget(null); // down to one player: nothing to pick
 
         ShowCover(has ? _media.Art : null, has ? _media.Title + "\n" + _media.Artist : "");
+        UpdateCoverBackdrop();
         UpdateMediaColor();
 
         // New song: pop the cover and title up in the pill for a few seconds.
@@ -1535,6 +1596,7 @@ public partial class IslandWindow : Window
             string song = _media.Title + "\n" + _media.Artist;
             if (_lastSong != null && song != _lastSong && _songPopup && !_expanded)
                 _songShowUntil = DateTime.Now + SongPopupTime;
+            if (_lastSong != null && song != _lastSong && _songBounce && !_expanded && _shown) Bounce();
             _lastSong = song;
 
             CompactSongTitle.Text = _media.Title;
@@ -1858,6 +1920,9 @@ public partial class IslandWindow : Window
         if (Settings.SongName != _songName) { _songName = Settings.SongName; UpdateCompact(); }
         if (Settings.PillExtra != _pillExtra) { _pillExtra = Settings.PillExtra; ApplyExtraSize(); UpdateCompact(); }
         _glowEnabled = Settings.Glow;
+        _glowPulse = Settings.GlowPulse;
+        _songBounce = Settings.SongBounce;
+        if (Settings.CoverBackground != _coverBackground) { _coverBackground = Settings.CoverBackground; UpdateCoverBackdrop(); }
         _pillProgress = Settings.PillProgress;
         _shrinkMode = Settings.ShrinkOver;
         if (IsLoaded) _windowUnder = CheckWindowUnder();

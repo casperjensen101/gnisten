@@ -1,0 +1,45 @@
+<UserControl x:Class="Gnisten.Widgets.TimerWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Countdown on the left, start/pause + reset on the right -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <!-- While no timer runs: scroll on the time (or use minus / plus) to set the length. -->
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="TimerText" Text="05:00" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="SemiBold"
+                       Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"
+                           Background="Transparent" MouseWheel="Time_MouseWheel"/>
+                <StackPanel x:Name="AdjustPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,2,0,0">
+                    <Button Style="{StaticResource RoundIconButton}" Width="26" Height="26" FontSize="10" Content="&#xE738;" Tag="-1" Click="Adjust_Click" ToolTip="1 minute less"/>
+                    <Button Style="{StaticResource RoundIconButton}" Width="26" Height="26" FontSize="10" Content="&#xE710;" Tag="1" Click="Adjust_Click" ToolTip="1 minute more" Margin="4,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
+            <Button x:Name="StartBtn" Grid.Column="1" Style="{StaticResource AccentButton}" Width="92" Click="StartPause_Click">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="StartIcon" Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StartLabel" Text="Start" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="ResetBtn" Grid.Column="2" Style="{StaticResource RoundIconButton}" Content="&#xE72C;"
+                    Margin="6,0,0,0" Click="Reset_Click" ToolTip="Reset"/>
+        </Grid>
+
+        <!-- Presets -->
+        <UniformGrid Grid.Row="1" Rows="1" Columns="4" Margin="-2,10,-2,0">
+            <Button Style="{StaticResource ChipButton}" Content="1 min" Tag="1" Click="Preset_Click"/>
+            <Button Style="{StaticResource ChipButton}" Content="5 min" Tag="5" Click="Preset_Click"/>
+            <Button Style="{StaticResource ChipButton}" Content="10 min" Tag="10" Click="Preset_Click"/>
+            <Button Style="{StaticResource ChipButton}" Content="25 min" Tag="25" Click="Preset_Click"/>
+        </UniformGrid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,25 @@
+<Application x:Class="Gnisten.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Styles.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
+
+        <!-- Colour tokens; Theme.Apply refreshes these with the live accent colour at startup. -->
+        <SolidColorBrush x:Key="TextPrimary" Color="#FFFFFFFF"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#C5FFFFFF"/>
+        <SolidColorBrush x:Key="TextTertiary" Color="#87FFFFFF"/>
+        <SolidColorBrush x:Key="SubtleFill" Color="#0FFFFFFF"/>
+        <SolidColorBrush x:Key="SubtleHover" Color="#15FFFFFF"/>
+        <SolidColorBrush x:Key="SubtlePressed" Color="#0BFFFFFF"/>
+        <SolidColorBrush x:Key="ControlStroke" Color="#12FFFFFF"/>
+        <SolidColorBrush x:Key="Divider" Color="#15FFFFFF"/>
+        <SolidColorBrush x:Key="TrackBrush" Color="#33FFFFFF"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#FF99EBFF"/>
+        <SolidColorBrush x:Key="AccentText" Color="#FF000000"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

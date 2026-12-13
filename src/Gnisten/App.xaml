@@ -5,7 +5,7 @@
     <Application.Resources>
         <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
-            <ResourceDictionary Source="Styles.xaml"/>
+            <ResourceDictionary Source="Theme/Styles.xaml"/>
         </ResourceDictionary.MergedDictionaries>
 
         <!-- Colour tokens; Theme.Apply refreshes these with the live accent colour at startup. -->

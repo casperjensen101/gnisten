@@ -49,7 +49,21 @@ It uses only what's built into Windows and .NET: no third-party libraries.
 dotnet build
 ```
 
-The app is then in `bin\Debug\net10.0-windows10.0.22621.0\Gnisten.exe`.
+The app is then in `src\Gnisten\bin\Debug\net10.0-windows10.0.22621.0\Gnisten.exe`. You can also open `Gnisten.sln` in Visual Studio.
+
+### Project layout
+
+| Folder | What's in it |
+|---|---|
+| `src/Gnisten/Views` | The island and the settings window |
+| `src/Gnisten/Widgets` | The widgets in the open island |
+| `src/Gnisten/Services` | Media, timer, settings, shortcuts and notifications |
+| `src/Gnisten/Audio` | The visualizer and volume, via Windows' Core Audio |
+| `src/Gnisten/Interop` | Calls into Windows (window placement, monitors, …) |
+| `src/Gnisten/Theme` | Colours and styles |
+| `src/Gnisten/Controls` | Small reusable controls |
+| `tools` | Script that draws the app icon |
+| `docs/screenshots` | The images in this README |
 
 ## License
 

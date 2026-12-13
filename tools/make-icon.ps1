@@ -1,9 +1,9 @@
-﻿# Generates Assets\app.ico (multi-size) and Assets\app.png (256 px) for Gnisten.
+﻿# Generates src\Gnisten\Assets\app.ico (multi-size) and app.png (256 px) for Gnisten.
 # Uses only what's built into Windows (System.Drawing / GDI+). Run from anywhere:
 #   powershell -ExecutionPolicy Bypass -File tools\make-icon.ps1
 
 $ErrorActionPreference = 'Stop'
-$assets = Join-Path (Split-Path $PSScriptRoot -Parent) 'Assets'
+$assets = Join-Path (Split-Path $PSScriptRoot -Parent) 'src\Gnisten\Assets'
 New-Item -ItemType Directory -Force $assets | Out-Null
 
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
